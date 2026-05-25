@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memòria de Coordinació — INS F. Vidal i Barraquer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f1f5f9; min-height: 100vh; }
+  input, textarea, select { font-family: Arial, sans-serif; }
+  input[type=number]::-webkit-inner-spin-button { opacity: 1; }
+  :root {
+    --blue: #1a3a6e;
+    --blue-light: #e8eef7;
+    --blue-mid: #3d5a8c;
+    --gray-light: #f5f5f5;
+    --gray-mid: #888;
+    --gray-dark: #333;
+    --green: #2d8659;
+    --red: #b91c1c;
+    --amber: #d97706;
+  }
+  .inp {
+    width: 100%; padding: 6px 10px; font-size: 12px; font-family: Arial;
+    border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;
+    color: #333; transition: border-color 0.15s;
+  }
+  .inp:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px #1a3a6e22; }
+  .inp:disabled { background: #f5f5f5; color: #888; cursor: not-allowed; }
+  .ta { resize: vertical; line-height: 1.5; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+    font-size: 12px; font-weight: bold; font-family: Arial; border-radius: 6px;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-mid); }
+  .btn-outline { background: #fff; color: #333; border: 1px solid #cbd5e1; }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-danger { background: transparent; color: var(--red); padding: 4px 6px; }
+  .btn-danger:hover { background: #fef2f2; }
+  .lbl { font-size: 10px; font-weight: bold; color: var(--gray-mid); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; }
+  .tag-red { background: #fef2f2; color: var(--red); }
+  .tag-green { background: #ecfdf5; color: var(--green); }
+  .tag-blue { background: var(--blue-light); color: var(--blue); }
+  .tag-amber { background: #fffbeb; color: var(--amber); }
+  .card { background: #fff; border-radius: 8px; border: 0.5px solid #e2e8f0; }
+  .tbl-head { background: var(--blue); color: #fff; font-size: 10px; font-weight: bold; text-transform: uppercase; padding: 7px 12px; }
+  .tbl-row { border-top: 0.5px solid #e2e8f0; padding: 7px 12px; }
+  .tbl-row:nth-child(even) { background: #fafbfc; }
+  .nav-item {
+    width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border-radius: 6px; background: transparent; border: none; cursor: pointer;
+    text-align: left; margin-bottom: 2px; font-family: Arial; transition: background 0.1s;
+  }
+  .nav-item:hover { background: #f8fafc; }
+  .nav-item.active { background: var(--blue-light); color: var(--blue); }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex;
+    align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-box { background: #fff; border-radius: 12px; padding: 24px; max-width: 420px; width: 100%; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #fff;
+    border-radius: 10px; padding: 12px 16px; display: flex; align-items: center;
+    gap: 10px; max-width: 340px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); z-index: 200;
+  }
+  .toast-ok { border: 2px solid #a7f3d0; }
+  .toast-send { border: 2px solid var(--blue); }
+  .progress-bar { width: 100%; height: 5px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #fff; border-radius: 4px; transition: width 0.4s; }
+  .locked-banner { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; gap: 8px; }
+  .info-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; display: flex; gap: 6px; font-size: 11px; color: #1e3a5f; }
+  .warn-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; display: flex; gap: 6px; font-size: 11px; color: #78350f; }
+  .grid-id { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-colab { display: grid; grid-template-columns: 1fr 1fr 36px; gap: 8px; align-items: center; }
+  .grid-reu { display: grid; grid-template-columns: 130px 1fr 1fr 32px; gap: 8px; align-items: center; }
+  .grid-form { display: grid; grid-template-columns: 1fr 140px 80px 32px; gap: 8px; align-items: center; }
+  .ind-data { display: grid; grid-template-columns: 1fr 90px 90px 90px; gap: 8px; align-items: center; padding: 8px 12px; }
+  .ind-com { background: #fafbfc; padding: 6px 12px; border-top: 0.5px solid #e2e8f0; }
+  .sec-header { background: var(--blue-light); padding: 10px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 0.5px solid #e2e8f0; }
+  .sec-content { padding: 16px; }
+  .sec-footer { padding: 10px 16px; border-top: 0.5px solid #e2e8f0; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
+  .eix-box { border: 1.5px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+  .eix-head { padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; }
+  .eix-body { padding: 10px 14px; }
+  .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .risk-box { border-radius: 8px; overflow: hidden; }
+  .risk-head { padding: 8px 12px; display: flex; align-items: center; gap: 6px; }
+  .risk-body textarea { width: 100%; padding: 10px 12px; font-size: 12px; font-family: Arial; border: none; resize: vertical; min-height: 160px; }
+  .act-box { border: 0.5px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
+  .act-grid { display: grid; grid-template-columns: 1fr 1fr 130px 32px; gap: 8px; margin-bottom: 6px; align-items: end; }
+  .prop-box { border: 0.5px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
+  .sidebox { display: flex; align-items: center; gap: 8px; }
+  .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: bold; display: flex; align-items: center; gap: 4px; }
+  .id-field { background: #f5f5f5; border-radius: 6px; padding: 8px 12px; }
+  .id-field .lbl { margin-bottom: 3px; }
+  .id-field .val { font-size: 13px; font-weight: bold; color: var(--blue); }
+  @media (max-width: 700px) {
+    .grid-id, .grid-2, .grid-colab, .grid-reu, .grid-form, .ind-data, .risk-grid, .act-grid { grid-template-columns: 1fr; }
+    #sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const { useState } = React;
+const h = React.createElement;
+
+const B='#1a3a6e',BL='#e8eef7',BM='#3d5a8c',GL='#f5f5f5',GM='#888',GD='#333',OK='#2d8659',RD='#b91c1c',AM='#d97706';
+
+const SECCIONS=[
+  {id:0,nom:'Dades identificatives',req:true,ico:'ti-id'},
+  {id:1,nom:'Col·laboradors',req:false,ico:'ti-users'},
+  {id:2,nom:'Objectius i PdD',req:true,ico:'ti-target'},
+  {id:3,nom:'Reunions',req:false,ico:'ti-calendar'},
+  {id:4,nom:'Formacions',req:false,ico:'ti-school'},
+  {id:5,nom:'Activitats',req:false,ico:'ti-activity'},
+  {id:6,nom:'Indicadors',req:true,ico:'ti-chart-bar'},
+  {id:7,nom:'Què ha anat bé',req:true,ico:'ti-star'},
+  {id:8,nom:'Què millorar',req:true,ico:'ti-bulb'},
+  {id:9,nom:'Riscos i oportunitats',req:true,ico:'ti-shield'},
+  {id:10,nom:'Propostes de millora',req:true,ico:'ti-trending-up'},
+];
+
+const EIXOS_INFO=[
+  {key:'pedagogic',nom:'Pedagògic',desc:'Millorar resultats acadèmics i educatius',color:'#7c3aed'},
+  {key:'social',nom:'Social',desc:'Millorar la cohesió social',color:'#0891b2'},
+  {key:'organitzatiu',nom:'Organitzatiu',desc:"Millorar l'organització i funcionament",color:'#ea580c'},
+];
+
+const IND_DEF=[
+  {titol:'Equips de millora creats',anterior:'3',tend:'up'},
+  {titol:'No conformitats auditoria interna',anterior:'6',tend:'down'},
+  {titol:'Oportunitats de millora interna',anterior:'8',tend:'up'},
+  {titol:'Punts forts auditoria interna',anterior:'7',tend:'up'},
+  {titol:'No conformitats auditoria externa',anterior:'3',tend:'down'},
+  {titol:'Oportunitats de millora externa',anterior:'5',tend:'up'},
+  {titol:'Punts forts auditoria externa',anterior:'5',tend:'up'},
+  {titol:'Empreses certificades FP-Dual',anterior:'1',tend:'up'},
+];
+
+function calcVar(actual,anterior,tend){
+  const a=parseFloat(actual),ant=parseFloat(anterior);
+  if(isNaN(a)||isNaN(ant)||ant===0)return{text:'—',good:null};
+  const v=((a-ant)/ant)*100;
+  const text=(v>0?'+':'')+Math.round(v)+'%';
+  const good=tend==='up'?v>0:v<0;
+  return{text,good,v};
+}
+
+function Btn({onClick,disabled,cls='btn-outline',children,style={}}){
+  return h('button',{onClick,disabled,className:'btn '+cls,style},children);
+}
+function Inp({value,onChange,placeholder,disabled,type='text',style={},cls=''}){
+  return h('input',{type,value,placeholder,disabled,className:'inp '+cls,style,onChange:e=>onChange(e.target.value)});
+}
+function Ta({value,onChange,placeholder,disabled,rows=4}){
+  return h('textarea',{value,placeholder,disabled,rows,className:'inp ta',onChange:e=>onChange(e.target.value)});
+}
+function Lbl({children,req=false}){
+  return h('div',{className:'lbl'},[children, req&&h('span',{key:'r',style:{color:RD,marginLeft:2}},'*')]);
+}
+
+function App(){
+  const [sec,setSec]=useState(0);
+  const [estat,setEstat]=useState('ESBORRANY');
+  const [toast,setToast]=useState(null);
+  const [modal,setModal]=useState(false);
+  const locked=estat!=='ESBORRANY';
+
+  const [d,setD]=useState({
+    colab:[{persona:'Mireia Sanllehí',carrec:'Sub-coord. indicadors'}],
+    eixos:{
+      pedagogic:{on:true,objs:['Difondre bones pràctiques docents']},
+      social:{on:false,objs:[]},
+      organitzatiu:{on:true,objs:["Consolidar la comissió de qualitat",'Reduir un 30% les no conformitats']},
+    },
+    reunions:[{data:'2025-10-15',tipus:'Reunió xarxa PQiMC territorial',obs:'Camp de Tarragona'}],
+    form:[{nom:'Auditories internes ISO 9001',dates:'20-22/10/2025',hores:'12'}],
+    act:[{act:'Auditoria interna anual',dest:'Tot el claustre',data:'2026-03-25',obs:'4 auditors interns'}],
+    ind:IND_DEF.map(i=>({...i,actual:'',com:''})),
+    be:'',millorar:'',riscos:'',opor:'',
+    propostes:[{desc:'',resp:'',term:''}],
+  });
+
+  const upd=(k,v)=>{if(!locked)setD(p=>({...p,[k]:v}));};
+
+  const secOk=(id)=>{
+    if(id===0)return true;
+    if(id===1)return d.colab.some(c=>c.persona);
+    if(id===2)return Object.values(d.eixos).some(e=>e.on);
+    if(id===3)return d.reunions.some(r=>r.tipus);
+    if(id===4)return d.form.some(f=>f.nom);
+    if(id===5)return d.act.some(a=>a.act);
+    if(id===6)return d.ind.filter(i=>i.actual!=='').length>=4;
+    if(id===7)return d.be.length>20;
+    if(id===8)return d.millorar.length>20;
+    if(id===9)return d.riscos.length>10&&d.opor.length>10;
+    if(id===10)return d.propostes.some(p=>p.desc);
+    return false;
+  };
+
+  const checks=[true,true,d.ind.filter(i=>i.actual!=='').length>=4,d.be.length>20,d.millorar.length>20,d.riscos.length>10&&d.opor.length>10,d.propostes.some(p=>p.desc)];
+  const pg=Math.round(checks.filter(Boolean).length/checks.length*100);
+  const canSend=pg===100&&!locked;
+
+  const showToast=(msg,type)=>{setToast({msg,type});setTimeout(()=>setToast(null),3500);};
+  const doSave=()=>showToast('Esborrany guardat correctament','ok');
+  const doSend=()=>{setModal(false);setEstat('FINALITZADA');showToast('Memòria enviada a Elena Castellano per validació','send');};
+
+  const updEix=(eix,fn)=>setD(p=>({...p,eixos:{...p.eixos,[eix]:fn(p.eixos[eix])}}));
+
+  const row=(i,bg)=>({background:i%2===0?'#fff':GL});
+
+  return h('div',{style:{display:'flex',flexDirection:'column',minHeight:'100vh'}},
+
+    // TOP BAR
+    h('div',{style:{background:B,color:'#fff',padding:'10px 20px',display:'flex',justifyContent:'space-between',alignItems:'center',flexShrink:0}},
+      h('div',{style:{display:'flex',alignItems:'center',gap:10}},
+        h('div',{style:{width:38,height:38,background:'rgba(255,255,255,0.15)',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center'}},
+          h('i',{className:'ti ti-certificate',style:{fontSize:20}})
+        ),
+        h('div',null,
+          h('div',{style:{fontSize:9,opacity:0.7}},'Institut F. Vidal i Barraquer · Tarragona'),
+          h('div',{style:{fontSize:13,fontWeight:'bold'}},'Memòria de Coordinació · QUALITAT · 2025-2026'),
+        )
+      ),
+      h('div',{style:{display:'flex',alignItems:'center',gap:12}},
+        estat==='ESBORRANY'&&h('div',{className:'status-badge',style:{background:'rgba(255,255,255,0.15)'}},
+          h('i',{className:'ti ti-clock',style:{fontSize:12}}),'EN ESBORRANY'
+        ),
+        estat==='FINALITZADA'&&h('div',{className:'status-badge',style:{background:OK}},
+          h('i',{className:'ti ti-send',style:{fontSize:12}}),'ENVIADA · ESPERANT VALIDACIÓ'
+        ),
+        h('div',{style:{textAlign:'right',fontSize:10}},
+          h('div',{style:{opacity:0.7}},'Codi'),
+          h('div',{style:{fontFamily:'monospace',fontWeight:'bold',letterSpacing:'0.05em'}},'MEM-2526-QUA-V1')
+        )
+      )
+    ),
+
+    // BODY
+    h('div',{style:{display:'flex',flex:1}},
+
+      // SIDEBAR
+      h('div',{id:'sidebar',style:{width:210,background:'#fff',borderRight:'0.5px solid #e2e8f0',display:'flex',flexDirection:'column',flexShrink:0}},
+        h('div',{style:{background:BM,padding:'12px 14px'}},
+          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:4}},
+            h('span',{style:{fontSize:10,color:'rgba(255,255,255,0.7)',fontWeight:'bold',textTransform:'uppercase',letterSpacing:'0.05em'}},'Progrés'),
+            h('span',{style:{fontSize:16,fontWeight:'bold',color:'#fff'}},pg+'%')
+          ),
+          h('div',{className:'progress-bar'},
+            h('div',{className:'progress-fill',style:{width:pg+'%'}})
+          )
+        ),
+        h('nav',{style:{flex:1,padding:6,overflowY:'auto'}},
+          SECCIONS.map(s=>
+            h('button',{key:s.id,onClick:()=>setSec(s.id),className:'nav-item'+(sec===s.id?' active':'')},
+              h('i',{className:'ti '+s.ico,style:{fontSize:14,flexShrink:0,color:sec===s.id?B:GM}}),
+              h('span',{style:{flex:1,fontSize:11,fontWeight:sec===s.id?'bold':400,lineHeight:1.3,color:sec===s.id?B:GD}},
+                h('span',{style:{opacity:0.4,marginRight:3}},s.id+1+'.'),s.nom
+              ),
+              secOk(s.id)&&h('i',{className:'ti ti-circle-check',style:{fontSize:13,color:OK,flexShrink:0}}),
+              s.req&&!secOk(s.id)&&h('span',{style:{color:RD,fontSize:12,flexShrink:0}},'*')
+            )
+          )
+        ),
+        h('div',{style:{padding:10,borderTop:'0.5px solid #e2e8f0',background:GL,display:'flex',flexDirection:'column',gap:6}},
+          h(Btn,{onClick:doSave,disabled:locked,cls:'btn-outline',style:{width:'100%',justifyContent:'center'}},
+            h('i',{className:'ti ti-device-floppy'}),'Guardar'
+          ),
+          h(Btn,{onClick:()=>setModal(true),disabled:!canSend,cls:'btn-primary',style:{width:'100%',justifyContent:'center'}},
+            h('i',{className:'ti ti-send'}),'Finalitzar i enviar'
+          ),
+          !canSend&&!locked&&h('div',{style:{fontSize:10,color:AM,textAlign:'center',display:'flex',alignItems:'center',gap:3,justifyContent:'center'}},
+            h('i',{className:'ti ti-info-circle'}),`Falta ${100-pg}% per completar`
+          )
+        )
+      ),
+
+      // CONTINGUT
+      h('div',{style:{flex:1,overflowY:'auto',padding:16}},
+        locked&&h('div',{className:'locked-banner'},
+          h('i',{className:'ti ti-lock',style:{fontSize:16,color:'#3b82f6',marginTop:1}}),
+          h('div',null,
+            h('div',{style:{fontSize:12,fontWeight:'bold',color:'#1e3a5f'}},'Memòria enviada — esperant validació'),
+            h('div',{style:{fontSize:11,color:'#3b82f6',marginTop:2}},"La memòria ha estat finalitzada i enviada a Elena Castellano. Rebràs un correu quan estigui revisada.")
+          )
+        ),
+
+        h('div',{className:'card',style:{overflow:'hidden'}},
+          h('div',{className:'sec-header'},
+            h('i',{className:'ti '+SECCIONS[sec].ico,style:{fontSize:18,color:B}}),
+            h('h2',{style:{fontSize:14,fontWeight:'bold',color:B,margin:0}},`${sec+1}. ${SECCIONS[sec].nom}`),
+            SECCIONS[sec].req&&h('span',{className:'tag tag-red'},'Obligatori')
+          ),
+
+          h('div',{className:'sec-content'},
+
+            // S0
+            sec===0&&h('div',null,
+              h('div',{style:{fontSize:12,color:GM,fontStyle:'italic',marginBottom:12}},'Dades precarregades automàticament pel sistema.'),
+              h('div',{className:'grid-id'},
+                [['Coordinació','QUALITAT'],['Responsable','Ferran Mallafrè Colomar'],
+                 ['Curs acadèmic','2025-2026'],['Codi identificador','MEM-2526-QUA-V1'],
+                 ['Termini lliurament','17/06/2026'],["Validador assignat","Elena Castellano (Cap d'Estudis)"]
+                ].map(([l,v])=>h('div',{key:l,className:'id-field'},h('div',{className:'lbl'},l),h('div',{className:'val'},v)))
+              )
+            ),
+
+            // S1
+            sec===1&&h('div',null,
+              h('div',{className:'card',style:{overflow:'hidden',marginBottom:10}},
+                h('div',{className:'tbl-head grid-colab'},
+                  h('div',null,'Persona'),h('div',null,'Càrrec / Funció'),h('div',null)
+                ),
+                d.colab.map((c,i)=>h('div',{key:i,className:'tbl-row grid-colab'},
+                  h(Inp,{value:c.persona,onChange:v=>{if(!locked){const a=[...d.colab];a[i]={...a[i],persona:v};upd('colab',a);}},placeholder:'Nom i cognoms',disabled:locked}),
+                  h(Inp,{value:c.carrec,onChange:v=>{if(!locked){const a=[...d.colab];a[i]={...a[i],carrec:v};upd('colab',a);}},placeholder:'Càrrec o funció',disabled:locked}),
+                  h(Btn,{onClick:()=>{if(!locked)upd('colab',d.colab.filter((_,j)=>j!==i));},disabled:locked,cls:'btn-danger'},h('i',{className:'ti ti-trash',style:{fontSize:13}}))
+                ))
+              ),
+              h(Btn,{onClick:()=>upd('colab',[...d.colab,{persona:'',carrec:''}]),disabled:locked,cls:'btn-outline'},h('i',{className:'ti ti-plus'}),'Afegir col·laborador')
+            ),
+
+            // S2
+            sec===2&&h('div',null,
+              EIXOS_INFO.map(eix=>{
+                const ed=d.eixos[eix.key];
+                return h('div',{key:eix.key,className:'eix-box',style:{borderColor:ed.on?eix.color+'44':'#e2e8f0'}},
+                  h('div',{className:'eix-head',style:{background:ed.on?eix.color+'11':GL,borderBottom:ed.on?`1px solid ${eix.color}33`:'0.5px solid #e2e8f0'}},
+                    h('div',{style:{display:'flex',alignItems:'center',gap:8}},
+                      h('div',{style:{width:10,height:10,borderRadius:'50%',background:eix.color,flexShrink:0}}),
+                      h('div',null,
+                        h('div',{style:{fontSize:12,fontWeight:'bold',color:B}},'EIX '+eix.nom.toUpperCase()),
+                        h('div',{style:{fontSize:10,color:GM}},eix.desc)
+                      )
+                    ),
+                    h('label',{style:{display:'flex',alignItems:'center',gap:6,cursor:'pointer'}},
+                      h('span',{style:{fontSize:11,fontWeight:'bold',color:GD}},'Treballat?'),
+                      h('input',{type:'checkbox',checked:ed.on,disabled:locked,style:{width:16,height:16,accentColor:eix.color,cursor:'pointer'},
+                        onChange:()=>{if(!locked)updEix(eix.key,e=>({...e,on:!e.on}));}
+                      })
+                    )
+                  ),
+                  ed.on&&h('div',{className:'eix-body'},
+                    h(Lbl,null,'Objectius de la coordinació per a aquest eix'),
+                    ed.objs.length===0&&h('div',{style:{fontSize:11,color:GM,fontStyle:'italic',marginBottom:6}},"Cap objectiu. Clica «Afegir objectiu»."),
+                    ed.objs.map((obj,i)=>h('div',{key:i,style:{display:'flex',gap:6,alignItems:'flex-start',marginBottom:6}},
+                      h('span',{style:{fontSize:11,color:GM,paddingTop:7,minWidth:18,fontWeight:'bold'}},i+1+'.'),
+                      h('textarea',{value:obj,disabled:locked,rows:2,placeholder:"Descriu l'objectiu específic...",
+                        className:'inp ta',style:{flex:1},
+                        onChange:e=>{if(!locked)updEix(eix.key,ed=>({...ed,objs:ed.objs.map((o,j)=>j===i?e.target.value:o)}));}
+                      }),
+                      h(Btn,{onClick:()=>{if(!locked)updEix(eix.key,ed=>({...ed,objs:ed.objs.filter((_,j)=>j!==i)}));},disabled:locked,cls:'btn-danger'},h('i',{className:'ti ti-trash',style:{fontSize:13}}))
+                    )),
+                    h(Btn,{onClick:()=>{if(!locked)updEix(eix.key,ed=>({...ed,objs:[...ed.objs,'']}));},disabled:locked,cls:'btn-outline'},h('i',{className:'ti ti-plus'}),'Afegir objectiu')
+                  )
+                );
+              })
+            ),
+
+            // S3
+            sec===3&&h('div',null,
+              d.reunions.map((r,i)=>h('div',{key:i,className:'grid-reu tbl-row',style:{...row(i),borderRadius:6,marginBottom:6}},
+                h('input',{type:'date',value:r.data,disabled:locked,className:'inp',style:{fontSize:11},onChange:e=>{if(!locked){const a=[...d.reunions];a[i]={...a[i],data:e.target.value};upd('reunions',a);}}}),
+                h(Inp,{value:r.tipus,onChange:v=>{if(!locked){const a=[...d.reunions];a[i]={...a[i],tipus:v};upd('reunions',a);}},placeholder:'Tipus de reunió',disabled:locked}),
+                h(Inp,{value:r.obs,onChange:v=>{if(!locked){const a=[...d.reunions];a[i]={...a[i],obs:v};upd('reunions',a);}},placeholder:'Observacions',disabled:locked}),
+                h(Btn,{onClick:()=>{if(!locked)upd('reunions',d.reunions.filter((_,j)=>j!==i));},disabled:locked,cls:'btn-danger'},h('i',{className:'ti ti-trash',style:{fontSize:13}}))
+              )),
+              h(Btn,{onClick:()=>upd('reunions',[...d.reunions,{data:'',tipus:'',obs:''}]),disabled:locked,cls:'btn-outline'},h('i',{className:'ti ti-plus'}),'Afegir reunió')
+            ),
+
+            // S4
+            sec===4&&h('div',null,
+              d.form.map((f,i)=>h('div',{key:i,className:'grid-form tbl-row',style:{...row(i),borderRadius:6,marginBottom:6}},
+                h(Inp,{value:f.nom,onChange:v=>{if(!locked){const a=[...d.form];a[i]={...a[i],nom:v};upd('form',a);}},placeholder:'Nom de la formació',disabled:locked}),
+                h(Inp,{value:f.dates,onChange:v=>{if(!locked){const a=[...d.form];a[i]={...a[i],dates:v};upd('form',a);}},placeholder:'Dates',disabled:locked}),
+                h(Inp,{value:f.hores,onChange:v=>{if(!locked){const a=[...d.form];a[i]={...a[i],hores:v};upd('form',a);}},placeholder:'Hores',disabled:locked}),
+                h(Btn,{onClick:()=>{if(!locked)upd('form',d.form.filter((_,j)=>j!==i));},disabled:locked,cls:'btn-danger'},h('i',{className:'ti ti-trash',style:{fontSize:13}}))
+              )),
+              h(Btn,{onClick:()=>upd('form',[...d.form,{nom:'',dates:'',hores:''}]),disabled:locked,cls:'btn-outline'},h('i',{className:'ti ti-plus'}),'Afegir formació')
+            ),
+
+            // S5
+            sec===5&&h('div',null,
+              d.act.map((a,i)=>h('div',{key:i,className:'act-box',style:row(i)},
+                h('div',{className:'act-grid'},
+                  h('div',null,h(Lbl,null,'Activitat'),h(Inp,{value:a.act,onChange:v=>{if(!locked){const arr=[...d.act];arr[i]={...arr[i],act:v};upd('act',arr);}},placeholder:'Nom activitat',disabled:locked})),
+                  h('div',null,h(Lbl,null,'Destinataris'),h(Inp,{value:a.dest,onChange:v=>{if(!locked){const arr=[...d.act];arr[i]={...arr[i],dest:v};upd('act',arr);}},placeholder:'Qui?',disabled:locked})),
+                  h('div',null,h(Lbl,null,'Data'),h('input',{type:'date',value:a.data,disabled:locked,className:'inp',style:{width:'100%',fontSize:11},onChange:e=>{if(!locked){const arr=[...d.act];arr[i]={...arr[i],data:e.target.value};upd('act',arr);}}})),
+                  h(Btn,{onClick:()=>{if(!locked)upd('act',d.act.filter((_,j)=>j!==i));},disabled:locked,cls:'btn-danger',style:{marginTop:14}},h('i',{className:'ti ti-trash',style:{fontSize:13}}))
+                ),
+                h(Lbl,null,'Observacions'),
+                h(Inp,{value:a.obs,onChange:v=>{if(!locked){const arr=[...d.act];arr[i]={...arr[i],obs:v};upd('act',arr);}},placeholder:'Observacions',disabled:locked})
+              )),
+              h(Btn,{onClick:()=>upd('act',[...d.act,{act:'',dest:'',data:'',obs:''}]),disabled:locked,cls:'btn-outline'},h('i',{className:'ti ti-plus'}),'Afegir activitat')
+            ),
+
+            // S6
+            sec===6&&h('div',null,
+              h('div',{className:'info-box'},
+                h('i',{className:'ti ti-info-circle',style:{fontSize:14,marginTop:1,flexShrink:0}}),
+                h('div',null,'El valor del ',h('strong',null,'curs anterior (2024-2025)')," l'has d'introduir manualment aquest primer any. El curs vinent el sistema el precarregarà automàticament.")
+              ),
+              d.ind.map((ind,i)=>{
+                const v=calcVar(ind.actual,ind.anterior,ind.tend);
+                const col=v.good===null?GM:v.good?OK:RD;
+                const ico=v.good===null?'ti-minus':v.good?(ind.tend==='up'?'ti-trending-up':'ti-trending-down'):(ind.tend==='up'?'ti-trending-down':'ti-trending-up');
+                return h('div',{key:i,className:'card',style:{overflow:'hidden',marginBottom:8}},
+                  h('div',{className:'ind-data'},
+                    h('div',{style:{fontSize:12,fontWeight:'bold',color:B}},ind.titol),
+                    h('div',null,
+                      h(Lbl,null,'2025-26'),
+                      h('input',{type:'number',value:ind.actual,disabled:locked,placeholder:'—',className:'inp',style:{textAlign:'center',fontWeight:'bold'},
+                        onChange:e=>{if(!locked){const a=[...d.ind];a[i]={...a[i],actual:e.target.value};upd('ind',a);}}
+                      })
+                    ),
+                    h('div',null,
+                      h(Lbl,null,'2024-25'),
+                      h('input',{type:'number',value:ind.anterior,disabled:locked,className:'inp',style:{textAlign:'center',color:GM,background:GL},
+                        onChange:e=>{if(!locked){const a=[...d.ind];a[i]={...a[i],anterior:e.target.value};upd('ind',a);}}
+                      })
+                    ),
+                    h('div',{style:{textAlign:'center'}},
+                      h(Lbl,null,'Variació'),
+                      h('div',{style:{fontSize:16,fontWeight:'bold',color:col,display:'flex',alignItems:'center',justifyContent:'center',gap:3}},
+                        h('i',{className:'ti '+ico,style:{fontSize:16}}),v.text
+                      )
+                    )
+                  ),
+                  h('div',{className:'ind-com'},
+                    h('textarea',{value:ind.com,disabled:locked,rows:2,placeholder:'Comentari / detall d\'aquest indicador...',
+                      className:'inp ta',style:{fontSize:11,fontStyle:'italic'},
+                      onChange:e=>{if(!locked){const a=[...d.ind];a[i]={...a[i],com:e.target.value};upd('ind',a);}}
+                    })
+                  )
+                );
+              })
+            ),
+
+            // S7
+            sec===7&&h('div',null,
+              h('div',{style:{fontSize:12,color:GM,marginBottom:10}},'Explica les bones pràctiques, èxits i fites assolides aquest curs.'),
+              h(Ta,{value:d.be,onChange:v=>upd('be',v),placeholder:'Escriu aquí...',disabled:locked,rows:10}),
+              h('div',{style:{textAlign:'right',fontSize:10,color:GM,marginTop:4}},d.be.length+' caràcters')
+            ),
+
+            // S8
+            sec===8&&h('div',null,
+              h('div',{style:{fontSize:12,color:GM,marginBottom:10}},'Quines dificultats has trobat i què creus que es podria millorar?'),
+              h(Ta,{value:d.millorar,onChange:v=>upd('millorar',v),placeholder:'Escriu aquí...',disabled:locked,rows:10}),
+              h('div',{style:{textAlign:'right',fontSize:10,color:GM,marginTop:4}},d.millorar.length+' caràcters')
+            ),
+
+            // S9
+            sec===9&&h('div',{className:'risk-grid'},
+              h('div',{className:'risk-box',style:{border:'2px solid #fecaca'}},
+                h('div',{className:'risk-head',style:{background:'#fef2f2',borderBottom:'1px solid #fecaca'}},
+                  h('i',{className:'ti ti-alert-triangle',style:{fontSize:14,color:RD}}),
+                  h('span',{style:{fontSize:12,fontWeight:'bold',color:'#7f1d1d'}},'RISCOS')
+                ),
+                h('div',{className:'risk-body'},
+                  h('textarea',{value:d.riscos,disabled:locked,rows:8,placeholder:'Quins riscos preveus per al curs vinent?',
+                    className:'inp ta',style:{borderRadius:0,border:'none'},onChange:e=>{if(!locked)upd('riscos',e.target.value);}})
+                )
+              ),
+              h('div',{className:'risk-box',style:{border:'2px solid #a7f3d0'}},
+                h('div',{className:'risk-head',style:{background:'#ecfdf5',borderBottom:'1px solid #a7f3d0'}},
+                  h('i',{className:'ti ti-sparkles',style:{fontSize:14,color:OK}}),
+                  h('span',{style:{fontSize:12,fontWeight:'bold',color:'#064e3b'}},'OPORTUNITATS')
+                ),
+                h('div',{className:'risk-body'},
+                  h('textarea',{value:d.opor,disabled:locked,rows:8,placeholder:'Quines oportunitats veus per al curs vinent?',
+                    className:'inp ta',style:{borderRadius:0,border:'none'},onChange:e=>{if(!locked)upd('opor',e.target.value);}})
+                )
+              )
+            ),
+
+            // S10
+            sec===10&&h('div',null,
+              d.propostes.map((p,i)=>h('div',{key:i,className:'prop-box',style:row(i)},
+                h('div',{style:{display:'flex',gap:8,alignItems:'flex-start'}},
+                  h('span',{style:{fontSize:11,color:GM,paddingTop:28,minWidth:18,fontWeight:'bold'}},i+1+'.'),
+                  h('div',{style:{flex:1}},
+                    h(Lbl,null,'Descripció de la proposta'),
+                    h('textarea',{value:p.desc,disabled:locked,rows:2,placeholder:'Descriu la proposta de millora...',
+                      className:'inp ta',style:{marginBottom:6},onChange:e=>{if(!locked){const a=[...d.propostes];a[i]={...a[i],desc:e.target.value};upd('propostes',a);}}}),
+                    h('div',{className:'grid-2'},
+                      h('div',null,h(Lbl,null,'Responsable proposat'),h(Inp,{value:p.resp,onChange:v=>{if(!locked){const a=[...d.propostes];a[i]={...a[i],resp:v};upd('propostes',a);}},placeholder:'Nom',disabled:locked})),
+                      h('div',null,h(Lbl,null,'Termini'),h(Inp,{value:p.term,onChange:v=>{if(!locked){const a=[...d.propostes];a[i]={...a[i],term:v};upd('propostes',a);}},placeholder:'ex: Setembre 2026',disabled:locked}))
+                    )
+                  ),
+                  h(Btn,{onClick:()=>{if(!locked)upd('propostes',d.propostes.filter((_,j)=>j!==i));},disabled:locked,cls:'btn-danger',style:{marginTop:20}},h('i',{className:'ti ti-trash',style:{fontSize:13}}))
+                )
+              )),
+              h(Btn,{onClick:()=>upd('propostes',[...d.propostes,{desc:'',resp:'',term:''}]),disabled:locked,cls:'btn-outline'},h('i',{className:'ti ti-plus'}),'Afegir proposta')
+            )
+          ),
+
+          h('div',{className:'sec-footer'},
+            h(Btn,{onClick:()=>setSec(Math.max(0,sec-1)),disabled:sec===0,cls:'btn-outline'},h('i',{className:'ti ti-chevron-left'}),'Anterior'),
+            h('span',{style:{fontSize:11,color:GM}},`${sec+1} / ${SECCIONS.length}`),
+            h(Btn,{onClick:()=>setSec(Math.min(SECCIONS.length-1,sec+1)),disabled:sec===SECCIONS.length-1,cls:'btn-primary'},'Següent',h('i',{className:'ti ti-chevron-right'}))
+          )
+        )
+      )
+    ),
+
+    // MODAL
+    modal&&h('div',{className:'modal-overlay'},
+      h('div',{className:'modal-box'},
+        h('div',{style:{display:'flex',alignItems:'center',gap:10,marginBottom:12}},
+          h('div',{style:{width:40,height:40,borderRadius:20,background:BL,display:'flex',alignItems:'center',justifyContent:'center'}},
+            h('i',{className:'ti ti-send',style:{fontSize:18,color:B}})
+          ),
+          h('h3',{style:{fontSize:15,fontWeight:'bold',color:B,margin:0}},'Finalitzar i enviar memòria')
+        ),
+        h('p',{style:{fontSize:12,color:GD,marginBottom:10}},"Estàs a punt d'enviar la memòria de ",h('strong',null,'Qualitat'),' a ',h('strong',null,'Elena Castellano'),' (Cap d\'Estudis) per a la seva validació.'),
+        h('div',{className:'warn-box'},h('i',{className:'ti ti-alert-circle',style:{fontSize:14,flexShrink:0,marginTop:1}}),'Un cop enviada, no podràs modificar-la tret que la cap d\'estudis la torni a obrir.'),
+        h('div',{style:{background:GL,borderRadius:6,padding:'8px 12px',marginBottom:16,fontSize:11,color:GD,display:'flex',flexDirection:'column',gap:4}},
+          h('div',null,'📨 Es notificarà a Elena Castellano i al coordinador de qualitat'),
+          h('div',null,'📄 Rebràs un PDF amb la memòria al teu correu'),
+          h('div',null,'⏱️ La cap d\'estudis té 3 dies per validar (fins al 20/06/2026)')
+        ),
+        h('div',{style:{display:'flex',gap:8}},
+          h(Btn,{onClick:()=>setModal(false),cls:'btn-outline',style:{flex:1,justifyContent:'center'}},'Cancel·lar'),
+          h(Btn,{onClick:doSend,cls:'btn-primary',style:{flex:1,justifyContent:'center'}},h('i',{className:'ti ti-send'}),'Sí, enviar')
+        )
+      )
+    ),
+
+    // TOAST
+    toast&&h('div',{className:'toast '+(toast.type==='send'?'toast-send':'toast-ok')},
+      h('div',{style:{width:32,height:32,borderRadius:16,background:toast.type==='send'?BL:'#ecfdf5',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}},
+        h('i',{className:'ti '+(toast.type==='send'?'ti-send':'ti-circle-check'),style:{fontSize:16,color:toast.type==='send'?B:OK}})
+      ),
+      h('div',null,
+        h('div',{style:{fontSize:12,fontWeight:'bold',color:toast.type==='send'?B:OK}},toast.type==='send'?'Memòria enviada correctament':'Esborrany guardat'),
+        h('div',{style:{fontSize:11,color:GM,marginTop:2}},toast.type==='send'?"S'ha notificat a Elena Castellano i al coordinador de qualitat.":'Pots tornar a continuar quan vulguis.')
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
